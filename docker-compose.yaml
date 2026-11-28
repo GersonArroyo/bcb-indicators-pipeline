@@ -116,7 +116,7 @@ services:
       POSTGRES_PASSWORD: ${BCB_POSTGRES_PASSWORD}
       POSTGRES_DB: ${BCB_POSTGRES_DB}
     ports:
-      - "5443:5432"
+      - "127.0.0.1:5443:5432"
     volumes:
       - postgres-bcb-db-volume:/var/lib/postgresql/data
       - ./sql/create_economic_indicators.sql:/docker-entrypoint-initdb.d/01_create_economic_indicators.sql:ro
@@ -141,7 +141,7 @@ services:
         - ./pgadmin-data/servers.json:/pgadmin4/servers.json
         - pgadmin_storage:/var/lib/pgadmin
       ports:
-        - 9191:80
+        - "127.0.0.1:9191:80"
       depends_on:
         - postgres
       networks:
@@ -165,7 +165,7 @@ services:
     <<: *airflow-common
     command: api-server
     ports:
-      - "8081:8080"
+      - "127.0.0.1:8081:8080"
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
       interval: 30s
@@ -364,7 +364,7 @@ services:
     profiles:
       - flower
     ports:
-      - "5555:5555"
+      - "127.0.0.1:5555:5555"
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:5555/"]
       interval: 30s
