@@ -55,6 +55,18 @@ jobs:
           print("All DAGs imported successfully.")
           PY
 
+      - name: Validate Docker Compose configuration
+        run: |
+          export FERNET_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+          export AIRFLOW_API_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+
+          export BCB_POSTGRES_HOST=postgres_bcb
+          export BCB_POSTGRES_USER=test
+          export BCB_POSTGRES_PASSWORD=test
+          export BCB_POSTGRES_DB=test
+
+          docker compose config --quiet
+
       - name: Build Docker image
         uses: docker/build-push-action@v7
         with:

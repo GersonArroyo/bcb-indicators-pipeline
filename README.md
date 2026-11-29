@@ -107,12 +107,38 @@ Antes de executar o projeto, é necessário ter instalado:
 Este projeto foi pensado para rodar em ambiente containerizado. Não é necessário criar ambiente virtual Python local para executar a pipeline.
 
 ## Configuração do ambiente
-1. Crie um arquivo `.env` a partir do `.env.example`.
-2. Gere uma chave para o `FERNET_KEY`:
+
+1. Crie um arquivo `.env` a partir do `.env.example`:
+
 ```bash
-python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+cp .env.example .env
+chmod 600 .env
 ```
-3. Cole o valor gerado no arquivo `.env`.
+
+2. Gere uma chave Fernet:
+
+```bash
+docker run --rm apache/airflow:3.2.2 python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+3. Gere uma chave secreta para o API Server:
+
+```bash
+python3 -c "import secrets; print(secrets.token_hex(32))"
+```
+
+4. Preencha as respectivas variáveis no arquivo `.env`:
+
+- `FERNET_KEY`: chave utilizada para proteger informações sensíveis no banco de metadados do Airflow.
+- `AIRFLOW_API_SECRET_KEY`: chave utilizada para assinar tokens relacionados ao acesso aos logs do Airflow.
+
+### Segurança das credenciais
+
+- Gere chaves exclusivas para cada ambiente.
+- Nunca inclua credenciais reais em arquivos versionados.
+- Não compartilhe as chaves geradas.
+- Mantenha o arquivo `.env` protegido pelo `.gitignore`.
+- Não substitua uma Fernet Key existente sem realizar o procedimento adequado de rotação, pois isso pode impedir a descriptografia dos dados armazenados.
 
 ## Criação da tabela no PostgreSQL
 A tabela `bcb_indicators` é criada automaticamente na primeira inicialização do banco `postgres_bcb`.
