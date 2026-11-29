@@ -140,6 +140,38 @@ python3 -c "import secrets; print(secrets.token_hex(32))"
 - Mantenha o arquivo `.env` protegido pelo `.gitignore`.
 - Não substitua uma Fernet Key existente sem realizar o procedimento adequado de rotação, pois isso pode impedir a descriptografia dos dados armazenados.
 
+## Ambiente de desenvolvimento
+
+Para desenvolver e testar alterações no projeto, recomenda-se utilizar Python 3.12.
+
+Instale as dependências de desenvolvimento:
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+### Verificação de segredos com pre-commit
+
+O projeto utiliza Gitleaks para detectar possíveis credenciais nas alterações preparadas para commit.
+
+É necessário ter o Gitleaks instalado e disponível no PATH, em uma versão compatível com o comando `gitleaks protect --staged`.
+
+Instale o hook local:
+
+```bash
+pre-commit install
+```
+
+Para executar a verificação manualmente:
+
+```bash
+pre-commit run
+```
+
+Caso uma credencial seja detectada, o commit será bloqueado até que o problema seja corrigido.
+
+O GitHub Actions também realiza verificações de segurança, complementando a proteção local.
+
 ## Criação da tabela no PostgreSQL
 A tabela `bcb_indicators` é criada automaticamente na primeira inicialização do banco `postgres_bcb`.
 O script `sql/create_economic_indicators.sql` é montado no container PostgreSQL em:
