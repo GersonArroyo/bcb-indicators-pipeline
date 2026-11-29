@@ -57,6 +57,9 @@ jobs:
 
       - name: Validate Docker Compose configuration
         run: |
+          cp .env.example .env
+          chmod 600 .env
+
           export FERNET_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
           export AIRFLOW_API_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
 
